@@ -35,6 +35,7 @@ AREAS_KB = ReplyKeyboardMarkup(
     [["شرق", "غرب", "شمال"],
      ["جنوب", "مرکز"],
      ["احمدآباد", "شهریار", "گرمدره"],
+     ["تشریفات عروسی"],
      ["⬅️ بازگشت"]],
     resize_keyboard=True
 )
@@ -174,13 +175,15 @@ async def on_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text("منطقه را انتخاب کنید:", reply_markup=AREAS_KB)
         return
 
-    if text in {"شرق", "غرب", "شمال", "جنوب", "مرکز", "احمدآباد", "شهریار", "گرمدره"}:
+    if text in {"شرق", "غرب", "شمال", "جنوب", "مرکز", "احمدآباد", "شهریار", "گرمدره", "تشریفات عروسی"}:
         wait_msg = await update.message.reply_text("⏳ لطفاً صبر کنید...")
         reply_text = "❗️اتصال به n8n برقرار نشد."
         try:
+            # نگاشت کلیدها به متن ارسالی برای n8n
+            mapped = "مستوفی" if text == "احمدآباد" else ("تشریفات" if text == "تشریفات عروسی" else text)
             r = requests.post(
                 N8N_WEBHOOK_URL,
-                json={"event": "price_inquiry", "area": text, "user_id": u.id},
+                json={"event": "price_inquiry", "area": mapped, "user_id": u.id},
                 timeout=30
             )
             reply_text = (r.text or "").strip()
